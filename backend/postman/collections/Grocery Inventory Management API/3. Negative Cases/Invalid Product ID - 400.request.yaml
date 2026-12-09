@@ -1,0 +1,7 @@
+$kind: http-request
+name: Invalid Product ID -> 400
+url: "{{baseUrl}}/api/products/invalid-id-123"
+method: GET
+headers:
+  Authorization: Bearer {{adminToken}}
+order: 3000

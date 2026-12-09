@@ -1,0 +1,9 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products?search=apple&category=Fruits"
+method: GET
+headers:
+  Authorization: Bearer {{customerToken}}
+queryParams:
+  search: apple
+  category: Fruits
+order: 3000

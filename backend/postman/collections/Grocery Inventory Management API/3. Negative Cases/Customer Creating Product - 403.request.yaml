@@ -1,0 +1,17 @@
+$kind: http-request
+name: Customer Creating Product -> 403
+url: "{{baseUrl}}/api/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Unauthorized Item",
+      "category": "Dairy",
+      "price": 50,
+      "stock": 10
+    }
+order: 2000

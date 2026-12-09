@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: text
+  content: |-
+    {
+      "name": "Fresh Red Apples",
+      "category": "Fruits",
+      "price": 120,
+      "stock": 25
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const data = pm.response.json();
+      if (data._id) {
+        pm.collectionVariables.set("productId", data._id);
+      }
+    language: text/javascript
+order: 1000

@@ -1,0 +1,14 @@
+$kind: http-request
+name: Missing Fields (Create Product) -> 400
+url: "{{baseUrl}}/api/products"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{adminToken}}
+body:
+  type: text
+  content: |-
+    {
+      "category": "Fruits"
+    }
+order: 6000

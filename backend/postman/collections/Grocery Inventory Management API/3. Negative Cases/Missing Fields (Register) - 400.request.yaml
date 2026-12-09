@@ -1,0 +1,13 @@
+$kind: http-request
+name: Missing Fields (Register) -> 400
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "incomplete@grocery.com"
+    }
+order: 5000

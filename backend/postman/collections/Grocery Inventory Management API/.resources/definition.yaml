@@ -1,0 +1,8 @@
+$kind: collection
+name: Grocery Inventory Management API
+description: Complete Postman collection for testing the Grocery Inventory Management System backend (happy paths and negative test cases).
+variables:
+  baseUrl: http://localhost:5000
+  adminToken: ""
+  customerToken: ""
+  productId: ""

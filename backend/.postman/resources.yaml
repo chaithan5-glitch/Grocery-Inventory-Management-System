@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 1ffd9ae7-2178-418f-87b6-05d7f6441045
+
+cloudResources:
+  collections:
+    ../postman/collections/Grocery Inventory Management API: 0d046cb8-f423-4ea9-a4e6-a8772b14e9be
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

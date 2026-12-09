@@ -1,0 +1,5 @@
+$kind: http-request
+name: No Token -> 401
+url: "{{baseUrl}}/api/products"
+method: GET
+order: 1000
