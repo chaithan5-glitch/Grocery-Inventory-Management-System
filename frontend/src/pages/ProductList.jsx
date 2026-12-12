@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getProducts } from "../services/productService";
 import ProductCard from "../components/ProductCard";
 import Loader from "../components/Loader";
@@ -15,6 +16,7 @@ const ProductList = () => {
   const [category, setCategory] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [addedMsg, setAddedMsg] = useState("");
 
   useEffect(() => {
     // Debounce API calls by 300ms while typing in search
@@ -77,6 +79,7 @@ const ProductList = () => {
         </div>
       </div>
 
+      <Message type="success" text={addedMsg} />
       <Message type="error" text={error} />
 
       {loading ? (
@@ -88,7 +91,16 @@ const ProductList = () => {
       ) : (
         <div className="product-grid">
           {products.map((product) => (
-            <ProductCard key={product._id} product={product} />
+            <Link
+              key={product._id}
+              to={`/products/${product._id}`}
+              className="product-card-link"
+            >
+              <ProductCard
+                product={product}
+                onAdded={(name) => setAddedMsg(`Added "${name}" to cart.`)}
+              />
+            </Link>
           ))}
         </div>
       )}

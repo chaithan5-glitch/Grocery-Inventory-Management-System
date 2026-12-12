@@ -1,10 +1,14 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { CartProvider } from "./context/CartContext";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ProductList from "./pages/ProductList";
+import ProductDetail from "./pages/ProductDetail";
+import Cart from "./pages/Cart";
+import MyOrders from "./pages/MyOrders";
 import AdminDashboard from "./pages/AdminDashboard";
 
 /**
@@ -23,7 +27,8 @@ const HomeRedirect = () => {
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <CartProvider>
+        <BrowserRouter>
         <div className="app-shell">
           <Navbar />
           <main className="main-content">
@@ -36,6 +41,23 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <ProductList />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/products/:id" element={<ProductDetail />} />
+              <Route
+                path="/cart"
+                element={
+                  <ProtectedRoute role="customer">
+                    <Cart />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <ProtectedRoute role="customer">
+                    <MyOrders />
                   </ProtectedRoute>
                 }
               />
@@ -52,6 +74,7 @@ function App() {
           </main>
         </div>
       </BrowserRouter>
+      </CartProvider>
     </AuthProvider>
   );
 }

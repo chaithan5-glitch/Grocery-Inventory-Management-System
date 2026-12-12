@@ -91,9 +91,40 @@ const validateObjectId = (req, res, next) => {
   next();
 };
 
+/**
+ * Validates POST /api/orders request body.
+ * Requires a non-empty items array with valid productId and integer quantity >= 1.
+ */
+const validateOrder = (req, res, next) => {
+  const { items } = req.body;
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return res
+      .status(400)
+      .json({ message: "Order must contain at least one item." });
+  }
+
+  for (const item of items) {
+    if (!item || !item.productId || !mongoose.Types.ObjectId.isValid(item.productId)) {
+      return res
+        .status(400)
+        .json({ message: "Each item must have a valid productId." });
+    }
+
+    if (!Number.isInteger(item.quantity) || item.quantity < 1) {
+      return res
+        .status(400)
+        .json({ message: "Each item quantity must be an integer >= 1." });
+    }
+  }
+
+  next();
+};
+
 module.exports = {
   validateRegister,
   validateLogin,
   validateProduct,
   validateObjectId,
+  validateOrder,
 };

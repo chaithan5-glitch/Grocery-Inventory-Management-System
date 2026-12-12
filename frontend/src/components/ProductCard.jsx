@@ -1,9 +1,31 @@
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { useCart } from "../context/CartContext";
+
 /**
  * Displays a single grocery product in the customer catalog grid.
  * Shows "Out of stock" when stock === 0 and "Low stock" when stock <= 5.
  */
-const ProductCard = ({ product }) => {
+const ProductCard = ({ product, onAdded }) => {
   const { name, category, price, stock } = product;
+  const { user, isAdmin } = useAuth();
+  const { addToCart } = useCart();
+  const navigate = useNavigate();
+
+  const handleAddToCart = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    addToCart(product, 1);
+    if (onAdded) {
+      onAdded(product.name);
+    }
+  };
 
   const getStockBadge = () => {
     if (stock === 0) {
@@ -28,6 +50,17 @@ const ProductCard = ({ product }) => {
         <div className="product-price">Rs. {Number(price).toFixed(2)}</div>
         <div className="product-stock">Stock: {stock}</div>
       </div>
+
+      {!isAdmin && (
+        <button
+          type="button"
+          className="btn btn-primary btn-sm btn-block"
+          disabled={stock === 0}
+          onClick={handleAddToCart}
+        >
+          {stock === 0 ? "Out of Stock" : "Add to Cart"}
+        </button>
+      )}
     </div>
   );
 };

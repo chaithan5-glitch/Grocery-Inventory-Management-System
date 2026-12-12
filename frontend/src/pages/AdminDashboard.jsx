@@ -5,6 +5,7 @@ import {
   getProducts,
   updateProduct,
 } from "../services/productService";
+import { getAllOrders } from "../services/orderService";
 import ProductForm from "../components/ProductForm";
 import Loader from "../components/Loader";
 import Message from "../components/Message";
@@ -13,7 +14,10 @@ import Message from "../components/Message";
  * Admin Dashboard for full CRUD management of grocery products.
  */
 const AdminDashboard = () => {
+  const [activeTab, setActiveTab] = useState("products");
   const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -36,6 +40,25 @@ const AdminDashboard = () => {
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
+
+  const fetchOrders = useCallback(async () => {
+    try {
+      setOrdersLoading(true);
+      setError("");
+      const data = await getAllOrders();
+      setOrders(data);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to load orders.");
+    } finally {
+      setOrdersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === "orders") {
+      fetchOrders();
+    }
+  }, [activeTab, fetchOrders]);
 
   const handleFormSubmit = async (formData) => {
     try {
@@ -92,8 +115,78 @@ const AdminDashboard = () => {
         <p className="subtitle">Add, update, and remove grocery inventory</p>
       </div>
 
+      <div className="admin-tabs">
+        <button
+          type="button"
+          className={`btn ${activeTab === "products" ? "btn-primary" : "btn-outline"}`}
+          onClick={() => setActiveTab("products")}
+        >
+          Products
+        </button>
+        <button
+          type="button"
+          className={`btn ${activeTab === "orders" ? "btn-primary" : "btn-outline"}`}
+          onClick={() => setActiveTab("orders")}
+        >
+          Orders
+        </button>
+      </div>
+
       <Message type="success" text={success} />
       <Message type="error" text={error} />
+
+      {activeTab === "orders" ? (
+        <div className="card table-card">
+          <h2>Customer Orders ({orders.length})</h2>
+
+          {ordersLoading ? (
+            <Loader text="Loading orders..." />
+          ) : orders.length === 0 ? (
+            <div className="empty-state">
+              <p>No customer orders placed yet.</p>
+            </div>
+          ) : (
+            <div className="table-responsive">
+              <table className="product-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total (Rs.)</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order) => (
+                    <tr key={order._id}>
+                      <td>
+                        <div>{order.user?.name || "Unknown"}</div>
+                        {order.user?.email && (
+                          <div className="subtitle" style={{ fontSize: "0.8rem" }}>
+                            {order.user.email}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {order.items
+                          .map((i) => `${i.name} x ${i.quantity}`)
+                          .join(", ")}
+                      </td>
+                      <td>Rs. {Number(order.total).toFixed(2)}</td>
+                      <td>
+                        <span className="badge badge-success">{order.status}</span>
+                      </td>
+                      <td>{new Date(order.createdAt).toLocaleString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
 
       <ProductForm
         initialData={editingProduct}
@@ -120,6 +213,8 @@ const AdminDashboard = () => {
                   <th>Category</th>
                   <th>Price (Rs.)</th>
                   <th>Stock</th>
+                  <th>Created</th>
+                  <th>Updated</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -139,6 +234,16 @@ const AdminDashboard = () => {
                       ) : (
                         product.stock
                       )}
+                    </td>
+                    <td>
+                      {product.createdAt
+                        ? new Date(product.createdAt).toLocaleString()
+                        : "-"}
+                    </td>
+                    <td>
+                      {product.updatedAt
+                        ? new Date(product.updatedAt).toLocaleString()
+                        : "-"}
                     </td>
                     <td className="table-actions">
                       <button
@@ -168,6 +273,8 @@ const AdminDashboard = () => {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 };

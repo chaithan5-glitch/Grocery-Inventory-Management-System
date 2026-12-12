@@ -12,9 +12,11 @@ const { validateProduct, validateObjectId } = require("../middleware/validate");
 
 const router = express.Router();
 
-// Logged-in users (customer or admin) can view products
+// Logged-in users (customer or admin) can list products
 router.get("/", auth, getProducts);
-router.get("/:id", auth, validateObjectId, getProductById);
+
+// Public single-product detail endpoint (no login needed)
+router.get("/:id", validateObjectId, getProductById);
 
 // Admin-only routes for managing products
 router.post("/", auth, authorize("admin"), validateProduct, createProduct);
